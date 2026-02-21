@@ -22,9 +22,12 @@ npm install popover-toast
 
 ## Setup
 
-Place `<Toaster />` once near the root of your app and import the stylesheet.
+`<Toaster />` は **常にマウントされているコンポーネント** に一度だけ置いてください。ページコンポーネントに置くとページ遷移時にアンマウントされ、トーストが表示されなくなります。
+
+### React (Vite など)
 
 ```tsx
+// src/App.tsx
 import { Toaster } from 'popover-toast'
 import 'popover-toast/toast.css'
 
@@ -34,6 +37,51 @@ export default function App() {
       <YourApp />
       <Toaster position="bottom-right" />
     </>
+  )
+}
+```
+
+### Next.js App Router
+
+```tsx
+// app/layout.tsx
+import type { Metadata } from 'next'
+import { Toaster } from 'popover-toast'
+import 'popover-toast/toast.css'
+
+export const metadata: Metadata = {
+  title: 'My App',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <Toaster position="bottom-right" />
+      </body>
+    </html>
+  )
+}
+```
+
+Server Components から `toast()` を呼ぶことはできません。Client Components (`'use client'`) またはイベントハンドラから呼んでください。
+
+```tsx
+// app/some-page/page.tsx
+'use client'
+
+import { toast } from 'popover-toast'
+
+export default function SomePage() {
+  return (
+    <button onClick={() => toast.success('保存しました')}>
+      保存
+    </button>
   )
 }
 ```
