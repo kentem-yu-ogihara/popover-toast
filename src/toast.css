@@ -1,0 +1,297 @@
+/* ============================================================
+   popover-toast — Toast CSS
+   Uses: Popover API, CSS Anchor Positioning, @starting-style
+   ============================================================ */
+
+/* ---- CSS custom properties -------------------------------- */
+:root {
+  --toast-offset: 1rem;
+  --toast-gap: 8px;
+  --toast-min-width: 280px;
+  --toast-max-width: 400px;
+  --toast-padding: 0.75rem 1rem;
+  --toast-border-radius: 0.5rem;
+  --toast-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.08);
+  --toast-font-size: 0.875rem;
+  --toast-z-index: 9999;
+
+  /* Colors per type */
+  --toast-bg: #fff;
+  --toast-color: #1a1a1a;
+  --toast-border: rgba(0, 0, 0, 0.08);
+
+  --toast-success-bg: #f0fdf4;
+  --toast-success-color: #166534;
+  --toast-success-border: #bbf7d0;
+  --toast-success-icon: #22c55e;
+
+  --toast-error-bg: #fef2f2;
+  --toast-error-color: #991b1b;
+  --toast-error-border: #fecaca;
+  --toast-error-icon: #ef4444;
+
+  --toast-warning-bg: #fffbeb;
+  --toast-warning-color: #92400e;
+  --toast-warning-border: #fde68a;
+  --toast-warning-icon: #f59e0b;
+
+  --toast-info-bg: #eff6ff;
+  --toast-info-color: #1e40af;
+  --toast-info-border: #bfdbfe;
+  --toast-info-icon: #3b82f6;
+}
+
+/* ---- Popover reset (browser adds margin/padding) ---------- */
+[data-toast-popover] {
+  /* Reset browser popover UA styles:
+     UA sets inset:0, margin:auto, border, padding, background */
+  border: none;
+  padding: 0;
+  margin: 0;
+  inset: auto;   /* ← UA の inset:0 を打ち消す (これがないと full-viewport に広がる) */
+  background: transparent;
+  overflow: visible;
+  color: inherit;
+
+  /* Fallback fixed positioning */
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  gap: var(--toast-gap);
+  z-index: var(--toast-z-index);
+
+  /* Default: bottom-right */
+  bottom: var(--toast-offset);
+  right: var(--toast-offset);
+  align-items: flex-end;
+}
+
+/* ---- Position variants (fallback fixed) ------------------- */
+[data-toast-popover][data-position="top-left"] {
+  top: var(--toast-offset);
+  bottom: auto;
+  left: var(--toast-offset);
+  right: auto;
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+[data-toast-popover][data-position="top-center"] {
+  top: var(--toast-offset);
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+[data-toast-popover][data-position="top-right"] {
+  top: var(--toast-offset);
+  bottom: auto;
+  right: var(--toast-offset);
+  left: auto;
+  align-items: flex-end;
+  flex-direction: column;
+}
+
+[data-toast-popover][data-position="bottom-left"] {
+  bottom: var(--toast-offset);
+  top: auto;
+  left: var(--toast-offset);
+  right: auto;
+  align-items: flex-start;
+}
+
+[data-toast-popover][data-position="bottom-center"] {
+  bottom: var(--toast-offset);
+  top: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  align-items: center;
+}
+
+[data-toast-popover][data-position="bottom-right"] {
+  bottom: var(--toast-offset);
+  top: auto;
+  right: var(--toast-offset);
+  left: auto;
+  align-items: flex-end;
+}
+
+
+/* ---- Toast item ------------------------------------------- */
+.toast-item {
+  min-width: var(--toast-min-width);
+  max-width: var(--toast-max-width);
+  background: var(--toast-bg);
+  color: var(--toast-color);
+  border: 1px solid var(--toast-border);
+  border-radius: var(--toast-border-radius);
+  box-shadow: var(--toast-shadow);
+  overflow: hidden;
+
+  /* Animate: enter (opacity + slide) and collapse on exit (max-height) */
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  max-height: 200px;
+  margin-bottom: 0;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    max-height 0.3s ease,
+    margin-bottom 0.3s ease;
+}
+
+/* ---- @starting-style: entrance animation ------------------ */
+@starting-style {
+  .toast-item {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+}
+
+/* Top positions: slide down from above */
+[data-toast-popover][data-position^="top"] .toast-item {
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  [data-toast-popover][data-position^="top"] .toast-item {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.96);
+  }
+}
+
+/* ---- Exit animation (data-dismissing) --------------------- */
+.toast-item[data-dismissing] {
+  opacity: 0;
+  transform: translateY(0.5rem) scale(0.96);
+  max-height: 0 !important;
+  margin-bottom: calc(-1 * var(--toast-gap));
+}
+
+[data-toast-popover][data-position^="top"] .toast-item[data-dismissing] {
+  transform: translateY(-0.5rem) scale(0.96);
+}
+
+/* ---- Type variants ---------------------------------------- */
+.toast-item[data-type="success"] {
+  background: var(--toast-success-bg);
+  color: var(--toast-success-color);
+  border-color: var(--toast-success-border);
+}
+
+.toast-item[data-type="error"] {
+  background: var(--toast-error-bg);
+  color: var(--toast-error-color);
+  border-color: var(--toast-error-border);
+}
+
+.toast-item[data-type="warning"] {
+  background: var(--toast-warning-bg);
+  color: var(--toast-warning-color);
+  border-color: var(--toast-warning-border);
+}
+
+.toast-item[data-type="info"] {
+  background: var(--toast-info-bg);
+  color: var(--toast-info-color);
+  border-color: var(--toast-info-border);
+}
+
+/* ---- Toast layout ----------------------------------------- */
+.toast-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: var(--toast-padding);
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.toast-item[data-type="success"] .toast-icon { color: var(--toast-success-icon); }
+.toast-item[data-type="error"] .toast-icon { color: var(--toast-error-icon); }
+.toast-item[data-type="warning"] .toast-icon { color: var(--toast-warning-icon); }
+.toast-item[data-type="info"] .toast-icon { color: var(--toast-info-icon); }
+
+.toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-message {
+  margin: 0;
+  font-size: var(--toast-font-size);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.toast-description {
+  margin: 0.25rem 0 0;
+  font-size: calc(var(--toast-font-size) - 0.0625rem);
+  opacity: 0.75;
+  line-height: 1.4;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  appearance: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.5;
+  font-size: 0.75rem;
+  padding: 0.125rem;
+  line-height: 1;
+  border-radius: 0.25rem;
+  transition: opacity 0.15s ease;
+}
+
+.toast-close:hover {
+  opacity: 1;
+}
+
+/* ---- Action button ---------------------------------------- */
+.toast-action-wrapper {
+  padding: 0 1rem 0.75rem;
+}
+
+.toast-action {
+  appearance: none;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  color: inherit;
+  font-size: calc(var(--toast-font-size) - 0.0625rem);
+  font-weight: 500;
+  padding: 0.25rem 0.75rem;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+  opacity: 0.8;
+}
+
+.toast-action:hover {
+  opacity: 1;
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+/* ---- Reduced motion ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .toast-item {
+    transition: opacity 0.15s ease, max-height 0.15s ease, margin-bottom 0.15s ease;
+  }
+
+  @starting-style {
+    .toast-item {
+      opacity: 0;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
